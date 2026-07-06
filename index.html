@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CJ Water District — Billing Statement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#132226;
+    --paper:#EEF4F2;
+    --panel:#FFFFFF;
+    --teal-deep:#0D4F5C;
+    --teal-mid:#146E7D;
+    --aqua:#7FC4C9;
+    --aqua-pale:#DCEEEC;
+    --amber:#D98E3F;
+    --amber-pale:#F6E6D2;
+    --line:#C9D8D6;
+    --danger:#B5493D;
+    font-size:16px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(13,79,92,0.07) 1px, transparent 0);
+    background-size:22px 22px;
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding:32px 20px 60px;
+  }
+  .masthead{
+    max-width:1080px;
+    margin:0 auto 28px;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+    border-bottom:2px solid var(--teal-deep);
+    padding-bottom:14px;
+  }
+  .masthead .brand{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:1.55rem;
+    color:var(--teal-deep);
+    letter-spacing:-0.01em;
+  }
+  .masthead .brand span{color:var(--amber);}
+  .masthead .meta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.78rem;
+    color:var(--teal-mid);
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+  }
+  .layout{
+    max-width:1080px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:1fr 1.15fr;
+    gap:28px;
+  }
+  @media (max-width:860px){
+    .layout{grid-template-columns:1fr;}
+  }
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    box-shadow:0 1px 0 rgba(13,79,92,0.04);
+  }
+  .panel-head{
+    background:var(--teal-deep);
+    color:#fff;
+    padding:16px 22px;
+    border-radius:4px 4px 0 0;
+  }
+  .panel-head h1{
+    margin:0;
+    font-family:'Space Grotesk', sans-serif;
+    font-size:1.15rem;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  .panel-head p{
+    margin:4px 0 0;
+    font-size:0.78rem;
+    color:var(--aqua);
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .panel-body{padding:22px;}
+
+  .field{margin-bottom:18px;}
+  .field label{
+    display:block;
+    font-size:0.72rem;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.07em;
+    color:var(--teal-mid);
+    margin-bottom:6px;
+  }
+  .field input, .field select{
+    width:100%;
+    padding:10px 12px;
+    border:1.5px solid var(--line);
+    border-radius:3px;
+    font-family:'Inter', sans-serif;
+    font-size:0.95rem;
+    color:var(--ink);
+    background:#fff;
+    transition:border-color .15s ease;
+  }
+  .field input:focus, .field select:focus{
+    outline:none;
+    border-color:var(--teal-mid);
+  }
+  .field .hint{
+    font-size:0.72rem;
+    color:#8098a0;
+    margin-top:4px;
+  }
+  .field .error{
+    font-size:0.75rem;
+    color:var(--danger);
+    margin-top:5px;
+    display:none;
+    font-weight:500;
+  }
+  .field.invalid input, .field.invalid select{border-color:var(--danger);}
+  .field.invalid .error{display:block;}
+
+  .tier-table{
+    margin-top:4px;
+    border-top:1px dashed var(--line);
+    padding-top:14px;
+  }
+  .tier-table summary{
+    cursor:pointer;
+    font-size:0.76rem;
+    color:var(--teal-mid);
+    font-weight:600;
+    letter-spacing:0.03em;
+  }
+  .tier-table table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.75rem;
+  }
+  .tier-table td{padding:4px 2px;color:#42585d;}
+  .tier-table td:last-child{text-align:right;color:var(--teal-deep);font-weight:600;}
+
+  button.generate{
+    width:100%;
+    padding:13px;
+    margin-top:6px;
+    border:none;
+    border-radius:3px;
+    background:var(--amber);
+    color:#fff;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:0.95rem;
+    letter-spacing:0.02em;
+    cursor:pointer;
+    transition:background .15s ease, transform .1s ease;
+  }
+  button.generate:hover{background:#c17d31;}
+  button.generate:active{transform:translateY(1px);}
+  button.generate:disabled{background:#c9c2b6;cursor:progress;}
+
+  .counter-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:16px;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+  }
+  .counter-row .label{
+    font-size:0.72rem;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--teal-mid);
+    font-weight:600;
+  }
+  #txCount{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:1.3rem;
+    font-weight:600;
+    color:var(--teal-deep);
+    background:var(--aqua-pale);
+    padding:3px 12px;
+    border-radius:3px;
+  }
+  .sync-status{
+    font-size:0.68rem;
+    font-family:'IBM Plex Mono', monospace;
+    margin-top:8px;
+    color:#8098a0;
+    min-height:14px;
+  }
+  .sync-status.ok{color:var(--teal-mid);}
+  .sync-status.fail{color:var(--danger);}
+
+  .output-panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:22px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+
+  .gauge-wrap{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    padding-bottom:16px;
+    border-bottom:1px dashed var(--line);
+  }
+  .gauge-wrap svg{flex-shrink:0;}
+  .gauge-info{font-family:'IBM Plex Mono', monospace;}
+  .gauge-info .tier-name{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:1.05rem;
+    color:var(--teal-deep);
+  }
+  .gauge-info .tier-rate{font-size:0.8rem;color:var(--teal-mid);margin-top:2px;}
+  .gauge-info .tier-sub{font-size:0.72rem;color:#8098a0;margin-top:6px;}
+  #needle{transform-origin:100px 100px;transition:transform 0.9s cubic-bezier(.34,1.56,.64,1);}
+
+  .receipt{
+    background:#0F2B30;
+    color:#DCEEEC;
+    border-radius:3px;
+    padding:20px 18px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.83rem;
+    line-height:1.65;
+    min-height:220px;
+    position:relative;
+    overflow:hidden;
+  }
+  .receipt::before{
+    content:"";
+    position:absolute;
+    top:0;left:0;right:0;height:6px;
+    background-image:radial-gradient(circle, #EEF4F2 3px, transparent 3px);
+    background-size:16px 6px;
+    background-position:4px 0;
+  }
+  .receipt .placeholder{color:#5F8189;font-style:italic;}
+  .receipt-line{white-space:pre;}
+  .receipt-line.hl{color:var(--amber);font-weight:600;}
+  .receipt-line.total{color:#fff;font-weight:700;font-size:0.95rem;}
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="brand">CJ <span>Water District</span></div>
+  <div class="meta">Automated Billing Terminal</div>
+</div>
+
+<div class="layout">
+
+  <section class="panel">
+    <div class="panel-head">
+      <h1>Water Billing Statement</h1>
+      <p>Enter reading to generate an official statement</p>
+    </div>
+    <div class="panel-body">
+
+      <div class="field" id="fName">
+        <label for="custName">Customer Name</label>
+        <input type="text" id="custName" placeholder="e.g. Evangeline G. Pamintuan" autocomplete="off">
+        <div class="error">Please enter the customer's name.</div>
+      </div>
+
+      <div class="field" id="fConsumption">
+        <label for="consumption">Water Consumption (cubic meter)</label>
+        <input type="number" id="consumption" placeholder="e.g. 24" min="0" step="1">
+        <div class="hint">Whole cubic meters consumed this billing period.</div>
+        <div class="error">Enter a valid consumption of 0 or more.</div>
+      </div>
+
+      <div class="field">
+        <label for="custType">Customer Type</label>
+        <select id="custType">
+          <option value="Regular">Regular</option>
+          <option value="Senior Citizen">Senior Citizen</option>
+          <option value="Solo Parent">Solo Parent</option>
+        </select>
+      </div>
+
+      <details class="tier-table">
+        <summary>View rate &amp; discount schedule</summary>
+        <table>
+          <tr><td>1 – 20 cu.m</td><td>₱25.00 / cu.m</td></tr>
+          <tr><td>21 – 40 cu.m</td><td>₱35.00 / cu.m</td></tr>
+          <tr><td>41 – 60 cu.m</td><td>₱45.00 / cu.m</td></tr>
+          <tr><td>Above 60 cu.m</td><td>₱60.00 / cu.m</td></tr>
+          <tr><td>Senior Citizen</td><td>25% off</td></tr>
+          <tr><td>Solo Parent</td><td>15% off</td></tr>
+        </table>
+      </details>
+
+      <button class="generate" id="genBtn">Generate Bill</button>
+
+      <div class="counter-row">
+        <span class="label">Transactions Processed</span>
+        <span id="txCount">0</span>
+      </div>
+      <div class="sync-status" id="syncStatus"></div>
+    </div>
+  </section>
+
+  <!-- OUTPUT -->
+  <section class="output-panel">
+
+    <div class="gauge-wrap">
+      <svg id="gaugeSvg" width="140" height="90" viewBox="0 0 200 110">
+        <!-- tier arcs -->
+        <path d="M 20 100 A 80 80 0 0 1 66 26" fill="none" stroke="var(--aqua)" stroke-width="14" stroke-linecap="round"/>
+        <path d="M 66 26 A 80 80 0 0 1 134 26" fill="none" stroke="var(--teal-mid)" stroke-width="14" stroke-linecap="round"/>
+        <path d="M 134 26 A 80 80 0 0 1 180 100" fill="none" stroke="var(--teal-deep)" stroke-width="14" stroke-linecap="round"/>
+        <path d="M 180 100 A 80 80 0 0 1 180 100.1" fill="none" stroke="var(--amber)" stroke-width="14" stroke-linecap="round"/>
+        <!-- needle -->
+        <g id="needle" style="transform:rotate(-90deg);">
+          <line x1="100" y1="100" x2="100" y2="34" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="100" cy="100" r="7" fill="var(--ink)"/>
+        </g>
+      </svg>
+      <div class="gauge-info">
+        <div class="tier-name" id="tierName">Awaiting reading</div>
+        <div class="tier-rate" id="tierRate">—</div>
+        <div class="tier-sub" id="tierSub">Meter idle</div>
+      </div>
+    </div>
+
+    <div class="receipt" id="receipt">
+      <div class="placeholder">No statement generated yet.<br>Fill in the form and press "Generate Bill".</div>
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxgambwRpahQN-ntclZ4E8Ni5ss3-DNFMn177kE4iwyELsaP-9YK5HHLMYJkcVXe9A/exec";
+
+let transactionsProcessed = 0;
+
+/* ---------- DOM references (DOM access methods) ---------- */
+const nameInput   = document.getElementById("custName");
+const consInput   = document.getElementById("consumption");
+const typeSelect  = document.getElementById("custType");
+const genBtn      = document.getElementById("genBtn");
+const receiptBox  = document.getElementById("receipt");
+const txCountEl   = document.getElementById("txCount");
+const syncStatus  = document.getElementById("syncStatus");
+const needle      = document.getElementById("needle");
+const tierNameEl  = document.getElementById("tierName");
+const tierRateEl  = document.getElementById("tierRate");
+const tierSubEl   = document.getElementById("tierSub");
+
+const fieldName = document.getElementById("fName");
+const fieldCons = document.getElementById("fConsumption");
+
+function getRateInfo(consumption){
+  if (consumption <= 20){
+    return { rate: 25.00, tier: "Tier 1 — Baseline",     angle: -60 };
+  } else if (consumption <= 40){
+    return { rate: 35.00, tier: "Tier 2 — Moderate Use", angle: -20 };
+  } else if (consumption <= 60){
+    return { rate: 45.00, tier: "Tier 3 — High Use",     angle: 20 };
+  } else {
+    return { rate: 60.00, tier: "Tier 4 — Heavy Use",    angle: 60 };
+  }
+}
+
+function getDiscountRate(customerType){
+  switch (customerType){
+    case "Senior Citizen":
+      return 0.25;
+    case "Solo Parent":
+      return 0.15;
+    case "Regular":
+      return 0;
+    default:
+      return 0;
+  }
+}
+
+function validateInputs(name, consumptionRaw){
+  let isValid = true;
+
+  fieldName.classList.remove("invalid");
+  fieldCons.classList.remove("invalid");
+
+  if (name.trim().length === 0){
+    fieldName.classList.add("invalid");
+    isValid = false;
+  }
+
+  const consumption = Number(consumptionRaw);
+  if (consumptionRaw.trim() === "" || isNaN(consumption) || consumption < 0){
+    fieldCons.classList.add("invalid");
+    isValid = false;
+  }
+
+  return isValid;
+}
+
+function peso(amount){
+  return "₱" + amount.toFixed(2);
+}
+
+function updateGauge(rateInfo, consumption){
+  needle.style.transform = `rotate(${rateInfo.angle}deg)`;
+  tierNameEl.textContent = rateInfo.tier;
+  tierRateEl.textContent = `${peso(rateInfo.rate)} per cu.m`;
+  tierSubEl.textContent  = `${consumption} cu.m recorded this cycle`;
+}
+
+function renderReceipt(data){
+  const lines = [
+    { text: "================================" },
+    { text: "        WATER BILLING" },
+    { text: "================================" },
+    { text: "" },
+    { text: `Customer Name : ${data.name}` },
+    { text: `Customer Type : ${data.type}` },
+    { text: `Water Usage   : ${data.consumption} cu.m` },
+    { text: `Rate          : ${peso(data.rate)} / cu.m` },
+    { text: "--------------------------------" },
+    { text: `Amount        : ${peso(data.amount)}` },
+    { text: `Discount      : ${peso(data.discountValue)} (${(data.discountRate*100).toFixed(0)}%)`, hl: data.discountRate > 0 },
+    { text: "--------------------------------" },
+    { text: `TOTAL BILL    : ${peso(data.total)}`, total: true },
+    { text: "================================" },
+    { text: `Transaction # : ${data.txNumber}` },
+  ];
+
+  receiptBox.innerHTML = "";
+  // loop: append each receipt line as its own DOM node
+  for (let i = 0; i < lines.length; i++){
+    const lineEl = document.createElement("div");
+    lineEl.className = "receipt-line";
+    if (lines[i].hl) lineEl.classList.add("hl");
+    if (lines[i].total) lineEl.classList.add("total");
+    lineEl.textContent = lines[i].text;
+    receiptBox.appendChild(lineEl);
+  }
+}
+
+async function recordToSheet(data){
+  if (SCRIPT_URL.includes("https://script.google.com/macros/s/AKfycbzxsSkO0YM223aHPzBiAZrOA7CqcgqBjpAZ56vbOQL0a3tW9R-vJLN_VvWKJmVq3Gx2/exec")){
+    syncStatus.textContent = "Not synced — set SCRIPT_URL to your Apps Script deployment.";
+    syncStatus.className = "sync-status fail";
+    return;
+  }
+
+  syncStatus.textContent = "Syncing to Google Sheet…";
+  syncStatus.className = "sync-status";
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify(data)
+    });
+    // no-cors responses are opaque, so we optimistically report success
+    syncStatus.textContent = `Saved to Google Sheet at ${new Date().toLocaleTimeString()}.`;
+    syncStatus.className = "sync-status ok";
+  } catch (err){
+    syncStatus.textContent = "Could not reach Google Sheet. Check SCRIPT_URL / connection.";
+    syncStatus.className = "sync-status fail";
+  }
+}
+
+genBtn.addEventListener("click", async function(){
+  const name = nameInput.value;
+  const consumptionRaw = consInput.value;
+
+  if (!validateInputs(name, consumptionRaw)){
+    return;
+  }
+
+  const consumption = Number(consumptionRaw);
+  const type = typeSelect.value;
+
+  const rateInfo = getRateInfo(consumption);
+  const amount = consumption * rateInfo.rate;
+  const discountRate = getDiscountRate(type);
+  const discountValue = amount * discountRate;
+  const total = amount - discountValue;
+
+  transactionsProcessed++;
+  txCountEl.textContent = transactionsProcessed;
+
+  updateGauge(rateInfo, consumption);
+
+  const record = {
+    txNumber: transactionsProcessed,
+    name: name.trim(),
+    type: type,
+    consumption: consumption,
+    rate: rateInfo.rate,
+    amount: amount,
+    discountRate: discountRate,
+    discountValue: discountValue,
+    total: total,
+    timestamp: new Date().toISOString()
+  };
+
+  renderReceipt(record);
+
+  genBtn.disabled = true;
+  await recordToSheet(record);
+  genBtn.disabled = false;
+});
+</script>
+</body>
+</html>
